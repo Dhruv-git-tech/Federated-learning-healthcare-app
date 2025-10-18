@@ -1,0 +1,55 @@
+@if(globalModel(); as gm) {
+  <div class="w-80 h-80 bg-slate-800/50 backdrop-blur-sm border border-slate-700 rounded-full flex flex-col items-center justify-center p-6 text-center shadow-2xl transition-all duration-500"
+       [class.border-teal-400]="simulationState() === 'aggregating' || simulationState() === 'distributing'"
+       [class.shadow-teal-500/20]="simulationState() === 'aggregating' || simulationState() === 'distributing'">
+    
+    <div class="absolute inset-0 rounded-full border-2 border-slate-700/50 animate-pulse-slow"></div>
+
+    <h2 class="text-xl font-bold text-slate-300">Global Model</h2>
+    <p class="text-sm text-teal-400 mb-2">Federated Aggregator</p>
+
+    <div class="my-3">
+      <p class="text-xs text-slate-400">Global Accuracy</p>
+      <p class="text-6xl font-bold text-white tracking-tighter">{{ (latestAccuracy() * 100).toFixed(1) }}%</p>
+    </div>
+
+    <div class="text-sm text-slate-500 h-5 mb-3">
+        @switch (simulationState()) {
+          @case ('aggregating') {
+            <span class="text-teal-400 animate-pulse">Averaging Weights...</span>
+          }
+          @case ('distributing') {
+            <span class="text-cyan-400">Distributing Weights...</span>
+          }
+          @case ('local_training') {
+            <span>Awaiting Weights...</span>
+          }
+           @case ('complete') {
+            <span>Final Global Model</span>
+          }
+          @default {
+            @if(currentRound() > 0) {
+              <span>Round {{ currentRound() }} Complete</span>
+            } @else {
+               <span>Awaiting Start</span>
+            }
+          }
+        }
+    </div>
+
+    <!-- Accuracy History Chart -->
+    <div class="w-full px-4">
+      <p class="text-xs text-slate-500 text-left -mb-1">Global Accuracy History</p>
+      <div class="w-full h-12 flex items-end justify-center gap-1.5" title="Global model accuracy per round">
+        @for(acc of gm.accuracyHistory; track $index) {
+            @if ($index >= 0) {
+              <div class="bg-teal-500/50 hover:bg-teal-400 rounded-t-sm flex-grow transition-all duration-300"
+                  [style.height.%]="(acc / maxHistory()) * 100"
+                  [title]="'Round ' + ($index + 1) + ': ' + (acc*100).toFixed(1) + '%'">
+              </div>
+            }
+        }
+      </div>
+    </div>
+  </div>
+}

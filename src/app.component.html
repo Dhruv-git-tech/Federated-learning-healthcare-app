@@ -1,0 +1,89 @@
+<div class="relative min-h-screen w-full flex flex-col items-center justify-center p-4 overflow-hidden font-sans">
+  <!-- Header -->
+  <header class="text-center mb-8">
+    <h1 class="text-4xl font-bold text-cyan-400 tracking-wider">Functional Federated Learning</h1>
+    <p class="text-slate-400 mt-2 max-w-2xl">A proof-of-concept using TensorFlow.js for in-browser training and federated model averaging.</p>
+  </header>
+
+  <!-- Main Simulation Area -->
+  <div class="relative w-full max-w-7xl h-[600px] flex items-center justify-center">
+    
+    <!-- Global Model Aggregator -->
+    <div class="z-10">
+      <app-global-model 
+        [globalModel]="flService.globalModel()" 
+        [simulationState]="flService.simulationState()"
+        [currentRound]="flService.currentRound()">
+      </app-global-model>
+    </div>
+
+    <!-- Hospital Nodes -->
+    @for(hospital of flService.hospitals(); track hospital.id; let i = $index) {
+      <div class="absolute top-1/2 left-1/2" [style]="hospitalLayouts()[i].positionStyle">
+        <app-hospital-node 
+          [hospitalNode]="hospital" 
+          [simulationState]="flService.simulationState()">
+        </app-hospital-node>
+      </div>
+    }
+
+    <!-- Animated Data Flow Lines -->
+    @for(hospital of flService.hospitals(); track hospital.id; let i = $index) {
+      <div class="absolute top-1/2 left-1/2 w-[350px] origin-left" [style]="hospitalLayouts()[i].lineContainerStyle">
+        <div [class]="getLineStyle(flService.simulationState())"></div>
+      </div>
+    }
+
+  </div>
+
+  <!-- Simulation Status Panel -->
+  <div class="absolute bottom-4 left-4 w-80 bg-slate-800/80 backdrop-blur-sm border border-slate-700 rounded-lg p-4 shadow-lg z-20">
+    <h3 class="font-bold text-slate-300 flex items-center">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2 text-cyan-400" viewBox="0 0 20 20" fill="currentColor">
+        <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" />
+      </svg>
+      Process Status
+    </h3>
+    <div class="mt-2 text-sm text-slate-400 h-24">
+      @switch (flService.simulationState()) {
+        @case ('idle') {
+          @if(flService.currentRound() === 0) {
+            <p>Ready to begin. The global model is un-trained. Click 'Start' to initialize clients and run the first round.</p>
+          } @else {
+            <p>Round {{ flService.currentRound() }} complete. Hospital models have been updated. Ready for the next training round.</p>
+          }
+        }
+        @case ('training') {
+          <p class="text-cyan-300 animate-pulse">Each hospital is training a CNN on its local data partition using TensorFlow.js...</p>
+        }
+        @case ('aggregating') {
+          <p class="text-teal-300 animate-pulse">Local model weights are being collected and averaged into a new, improved global model...</p>
+        }
+        @case ('distributing') {
+          <p class="text-cyan-300 animate-pulse">The new global model weights are being distributed back to all hospital clients...</p>
+        }
+        @case ('complete') {
+          <p class="text-green-400">Federated learning complete! The global model has successfully learned from all distributed datasets.</p>
+        }
+      }
+    </div>
+  </div>
+
+  <!-- Controls -->
+  <footer class="mt-8 text-center">
+    <button (click)="startSimulation()" 
+            [disabled]="flService.simulationState() !== 'idle' && flService.simulationState() !== 'complete'"
+            class="bg-cyan-500 hover:bg-cyan-400 disabled:bg-slate-600 disabled:cursor-not-allowed text-white font-bold py-3 px-8 rounded-full shadow-lg shadow-cyan-500/30 transition-all duration-300 ease-in-out transform hover:scale-105">
+      @if (flService.currentRound() === 0) {
+        <span>Start Functional FL</span>
+      } @else if(flService.simulationState() === 'complete') {
+        <span>Process Complete! Restart?</span>
+      } @else {
+        <span>Run Training Round ({{ flService.currentRound() }}/{{ flService.maxRounds }})</span>
+      }
+    </button>
+    <p class="text-slate-500 text-sm mt-4">
+      Using TensorFlow.js to train a real CNN on partitioned data in-browser.
+    </p>
+  </footer>
+</div>

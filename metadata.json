@@ -1,0 +1,5 @@
+{
+  "name": "Federated Learning Dermatology Simulation",
+  "description": "An interactive web application that simulates a federated learning system for dermatology hospitals, demonstrating how a global AI model can be improved without sharing private patient data.",
+  "requestFramePermissions": []
+}
